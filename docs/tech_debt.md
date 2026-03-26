@@ -13,26 +13,27 @@ Adopted in the v1 refactor (2026-03-26). Items to revisit in a future iteration.
 
 ---
 
-### 2. Features can silently couple to each other
+### 2. Features can silently couple to each other — 🚫 DEFERRED
 
 **Location:** `src/App.tsx` and any future feature that imports from another feature's folder.
 
-Feature-driven architecture relies on the convention that features are self-contained. There is no enforced boundary preventing `features/voting` from importing from `features/auth` (or vice versa).
+Feature-driven architecture relies on the convention that features are self-contained. There is no enforced boundary preventing cross-feature imports.
 
-**Risk:** Cross-feature imports create hidden coupling that makes features hard to move, test, or remove independently.
-
-**Future fix:** Add an ESLint rule (e.g. `eslint-plugin-import` boundaries or a custom rule) to enforce that features only import from `src/lib/` and `src/components/`, not from each other's internals.
+**Decision (2026-03-26):** Not worth the ESLint config overhead at the current scale. Revisit if the project grows beyond 4–5 features.
 
 ---
 
-### 3. Less testable than full Clean Architecture — ⚡ PARTIALLY RESOLVED
+### ~~3. Less testable than full Clean Architecture~~ ✅ RESOLVED (2026-03-26)
 
-**Location:** All hooks under `src/features/`
+**Resolution:** Introduced React Context DI via `src/lib/ServicesContext.tsx`:
+- Defines `AuthService` and `VotingService` **TypeScript contracts**
+- `ServicesProvider` wraps the app in `main.tsx`, injecting real implementations by default
+- Accepts optional `authService` / `votingService` props for **runtime mock injection in tests**
+- All hooks (`useAuth`, `useVotes`, `useCastVote`) consume services via `useServices()` — **zero direct service imports**
 
-Because hooks call Firebase directly, unit tests require either a real Firebase project or a Firebase emulator setup. There is no mock-friendly interface to inject.
-
-**Partial resolution (2026-03-26):** With the service layer in place, services can be mocked at the module level (e.g. `vi.mock('./votingService')`). Hooks are now testable without a real Firebase connection.
-
-**Remaining gap:** There is no dependency injection (DI) mechanism — mocking still requires module-level stubbing in test files, not runtime injection.
-
-**Future fix:** If strict DI is needed, inject services via React Context or function parameters.
+**Testing pattern unlocked:**
+```tsx
+<ServicesProvider authService={mockAuthService} votingService={mockVotingService}>
+  <ComponentUnderTest />
+</ServicesProvider>
+```

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { castVote as castVoteService } from './votingService';
+import { useServices } from '../../lib/ServicesContext';
 import type { AuthUser } from '../auth/types';
 
 interface UseCastVoteReturn {
@@ -8,6 +8,7 @@ interface UseCastVoteReturn {
 }
 
 export function useCastVote(user: AuthUser | null, userVote: string | null): UseCastVoteReturn {
+  const { votingService } = useServices();
   const [isVoting, setIsVoting] = useState(false);
 
   const castVote = async (language: string) => {
@@ -15,7 +16,7 @@ export function useCastVote(user: AuthUser | null, userVote: string | null): Use
 
     setIsVoting(true);
     try {
-      await castVoteService(user.uid, language, userVote ?? undefined);
+      await votingService.castVote(user.uid, language, userVote ?? undefined);
     } catch (error) {
       console.error('Voting failed', error);
     } finally {

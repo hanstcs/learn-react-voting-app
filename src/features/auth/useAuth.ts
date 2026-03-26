@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { subscribeToAuthState, signInWithGoogle, signOut } from './authService';
+import { useServices } from '../../lib/ServicesContext';
 import type { AuthUser } from './types';
 
 interface UseAuthReturn {
@@ -9,15 +9,16 @@ interface UseAuthReturn {
 }
 
 export function useAuth(): UseAuthReturn {
+  const { authService } = useServices();
   const [user, setUser] = useState<AuthUser | null>(null);
 
   useEffect(() => {
-    return subscribeToAuthState(setUser);
-  }, []);
+    return authService.subscribeToAuthState(setUser);
+  }, [authService]);
 
   const login = async () => {
     try {
-      await signInWithGoogle();
+      await authService.signInWithGoogle();
     } catch (error) {
       console.error('Login failed', error);
     }
@@ -25,7 +26,7 @@ export function useAuth(): UseAuthReturn {
 
   const logout = async () => {
     try {
-      await signOut();
+      await authService.signOut();
     } catch (error) {
       console.error('Logout failed', error);
     }

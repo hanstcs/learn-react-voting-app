@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { subscribeToLanguages, subscribeToUserVote } from './votingService';
+import { useServices } from '../../lib/ServicesContext';
 import type { AuthUser } from '../auth/types';
 
 interface UseVotesReturn {
@@ -9,13 +9,13 @@ interface UseVotesReturn {
 }
 
 export function useVotes(user: AuthUser | null): UseVotesReturn {
+  const { votingService } = useServices();
   const [votes, setVotes] = useState<Record<string, number>>({});
   const [userVote, setUserVote] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Subscribe to real-time language vote counts
   useEffect(() => {
-    return subscribeToLanguages((voteCounts) => {
+    return votingService.subscribeToLanguages((voteCounts) => {
       const map: Record<string, number> = {};
       voteCounts.forEach(({ language, count }) => {
         map[language] = count;
@@ -23,18 +23,17 @@ export function useVotes(user: AuthUser | null): UseVotesReturn {
       setVotes(map);
       setLoading(false);
     });
-  }, []);
+  }, [votingService]);
 
-  // Subscribe to the current user's vote
   useEffect(() => {
     if (!user) {
       setUserVote(null);
       return;
     }
-    return subscribeToUserVote(user.uid, (record) => {
+    return votingService.subscribeToUserVote(user.uid, (record) => {
       setUserVote(record ? record.language : null);
     });
-  }, [user]);
+  }, [user, votingService]);
 
   return { votes, userVote, loading };
 }
