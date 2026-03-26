@@ -1,73 +1,46 @@
-# React + TypeScript + Vite
+# Programming Language Voting App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A real-time voting application built with **React**, **TypeScript**, **Vite**, and **Firebase** (Auth & Firestore).
 
-Currently, two official plugins are available:
+This application allows users to sign in via Google and cast their vote for their favorite programming language. Votes are calculated and updated in real-time across all connected clients using Cloud Firestore.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 🚀 Getting Started
 
-## React Compiler
+### Prerequisites
+- Node.js (v18 or higher)
+- npm or yarn
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Installation
+1. Clone the repository and install dependencies:
+   ```bash
+   npm install
+   ```
 
-## Expanding the ESLint configuration
+2. Set up Firebase Configuration:
+   Create a `.env.local` or `.env` file in the root directory and add your Firebase credentials (see `.env.example` for the required variables).
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+3. Run the development server:
+   ```bash
+   npm run dev
+   ```
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+4. Build for production:
+   ```bash
+   npm run build
+   ```
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+---
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## 📚 Learning Material (For Android Engineers)
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+This repository serves as a crash course and architectural reference for **Native Android Engineers** transitioning to React. The codebase has been purposefully refactored from a monolithic structure into a Feature-Driven architecture using React Context for Dependency Injection.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+We have compiled a "book-style" guide relating these React concepts directly to Android equivalents (Jetpack Compose, Hilt, Clean Architecture, StateFlow, etc.).
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+**Table of Contents:**
+- 📘 [Chapter 0: The Build System & Language](./learning_material/00_build_tools_and_language.md) — Vite vs Gradle, TypeScript vs Kotlin, CSS vs Modifiers.
+- 📘 [Chapter 1: React Basics](./learning_material/01_react_for_android_devs.md) — Components, `useState`, `useEffect`, and Custom UI Hooks.
+- 📘 [Chapter 2: Architecture and DI](./learning_material/02_architecture_and_di.md) — Feature-Driven vs Clean Architecture, Context API vs Hilt.
+- 📘 [Chapter 3: The Voting App Teardown](./learning_material/03_the_voting_app_teardown.md) — Step-by-step decoupling of Firebase from the React UI.
+- 📘 [Chapter 4: Firebase Integration](./learning_material/04_firebase_integration.md) — Google Auth, Firestore Real-Time `onSnapshot`, and atomic Transactions.
+- 🔭 [What's Next in React Mastery?](./learning_material/whats_next.md) — Future topics like Routing, Forms, RTL Testing, and Performance caching.
