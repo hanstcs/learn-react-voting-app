@@ -1,8 +1,6 @@
 import { useState, useEffect } from 'react';
-import { doc, onSnapshot, collection } from 'firebase/firestore';
-import type { User } from 'firebase/auth';
-import { db } from '../../lib/firebase';
-import type { Language } from './types';
+import { subscribeToLanguages, subscribeToUserVote } from './votingService';
+import type { AuthUser } from '../auth/types';
 
 interface UseVotesReturn {
   votes: Record<string, number>;
@@ -10,22 +8,21 @@ interface UseVotesReturn {
   loading: boolean;
 }
 
-export function useVotes(user: User | null): UseVotesReturn {
+export function useVotes(user: AuthUser | null): UseVotesReturn {
   const [votes, setVotes] = useState<Record<string, number>>({});
   const [userVote, setUserVote] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   // Subscribe to real-time language vote counts
   useEffect(() => {
-    const unsubscribe = onSnapshot(collection(db, 'languages'), (snapshot) => {
-      const newVotes: Record<string, number> = {};
-      snapshot.forEach((doc) => {
-        newVotes[doc.id] = (doc.data() as Language & { count: number }).count || 0;
+    return subscribeToLanguages((voteCounts) => {
+      const map: Record<string, number> = {};
+      voteCounts.forEach(({ language, count }) => {
+        map[language] = count;
       });
-      setVotes(newVotes);
+      setVotes(map);
       setLoading(false);
     });
-    return unsubscribe;
   }, []);
 
   // Subscribe to the current user's vote
@@ -34,11 +31,9 @@ export function useVotes(user: User | null): UseVotesReturn {
       setUserVote(null);
       return;
     }
-    const voteRef = doc(db, 'votes', user.uid);
-    const unsubscribe = onSnapshot(voteRef, (snapshot) => {
-      setUserVote(snapshot.exists() ? snapshot.data().language : null);
+    return subscribeToUserVote(user.uid, (record) => {
+      setUserVote(record ? record.language : null);
     });
-    return unsubscribe;
   }, [user]);
 
   return { votes, userVote, loading };

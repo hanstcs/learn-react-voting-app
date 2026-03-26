@@ -8,3 +8,14 @@ export interface UserVote {
   language: string;
   timestamp: Date;
 }
+
+// Domain types emitted by votingService — zero Firebase dependency
+export interface VoteCount {
+  language: string;
+  count: number;
+}
+
+export interface UserVoteRecord {
+  language: string;
+  timestamp: Date;
+}

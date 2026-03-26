@@ -4,15 +4,12 @@
 
 Adopted in the v1 refactor (2026-03-26). Items to revisit in a future iteration.
 
-### 1. Firebase leaks directly into feature hooks
+### ~~1. Firebase leaks directly into feature hooks~~ ✅ RESOLVED (2026-03-26)
 
-**Location:** `src/features/auth/useAuth.ts`, `src/features/voting/useVotes.ts`, `src/features/voting/useCastVote.ts`
-
-Firebase SDK calls (`onAuthStateChanged`, `runTransaction`, `onSnapshot`) live directly inside React hooks. There is no abstraction layer between the hooks and the Firebase SDK.
-
-**Risk:** If Firebase is ever swapped (e.g. for a REST API, Supabase, or a mock in tests), every hook must be rewritten.
-
-**Future fix:** Introduce a thin service layer (e.g. `src/features/voting/votingService.ts`) that owns all Firestore calls. Hooks consume the service, not Firestore directly. This is a step toward Clean Architecture without the full interface overhead.
+**Resolution:** Introduced `authService.ts` and `votingService.ts`. Each service:
+- Is the **sole owner** of Firebase SDK imports for its feature
+- **Maps Firebase types → domain types** (`User → AuthUser`, Firestore snapshots → `VoteCount[]` / `UserVoteRecord`) before invoking callbacks
+- Hooks (`useAuth`, `useVotes`, `useCastVote`) and components (`Header`) now have **zero Firebase SDK imports**
 
 ---
 
@@ -28,10 +25,14 @@ Feature-driven architecture relies on the convention that features are self-cont
 
 ---
 
-### 3. Less testable than full Clean Architecture
+### 3. Less testable than full Clean Architecture — ⚡ PARTIALLY RESOLVED
 
 **Location:** All hooks under `src/features/`
 
 Because hooks call Firebase directly, unit tests require either a real Firebase project or a Firebase emulator setup. There is no mock-friendly interface to inject.
 
-**Future fix:** Extract service functions as described in item #1, then inject them as parameters or via React Context to enable easy unit testing with mocked implementations.
+**Partial resolution (2026-03-26):** With the service layer in place, services can be mocked at the module level (e.g. `vi.mock('./votingService')`). Hooks are now testable without a real Firebase connection.
+
+**Remaining gap:** There is no dependency injection (DI) mechanism — mocking still requires module-level stubbing in test files, not runtime injection.
+
+**Future fix:** If strict DI is needed, inject services via React Context or function parameters.

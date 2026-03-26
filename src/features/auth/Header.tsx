@@ -1,7 +1,7 @@
-import type { User } from 'firebase/auth';
+import type { AuthUser } from './types';
 
 interface HeaderProps {
-  user: User | null;
+  user: AuthUser | null;
   onLogin: () => void;
   onLogout: () => void;
 }

@@ -1,25 +1,23 @@
 import { useState, useEffect } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
-import type { User } from 'firebase/auth';
-import { auth, googleProvider } from '../../lib/firebase';
+import { subscribeToAuthState, signInWithGoogle, signOut } from './authService';
+import type { AuthUser } from './types';
 
 interface UseAuthReturn {
-  user: User | null;
+  user: AuthUser | null;
   login: () => Promise<void>;
   logout: () => Promise<void>;
 }
 
 export function useAuth(): UseAuthReturn {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, setUser);
-    return unsubscribe;
+    return subscribeToAuthState(setUser);
   }, []);
 
   const login = async () => {
     try {
-      await signInWithPopup(auth, googleProvider);
+      await signInWithGoogle();
     } catch (error) {
       console.error('Login failed', error);
     }
@@ -27,7 +25,7 @@ export function useAuth(): UseAuthReturn {
 
   const logout = async () => {
     try {
-      await signOut(auth);
+      await signOut();
     } catch (error) {
       console.error('Logout failed', error);
     }
